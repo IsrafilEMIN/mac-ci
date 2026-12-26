@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out the exact public commit
+        run: |
+          case "${#GITHUB_SHA}" in
+            40) format=sha1 ;;
+            64) format=sha256 ;;
+            *) exit 1 ;;
+          esac
+          git init --object-format="$format"
+          git fetch --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+      - name: Check for private addresses and home paths
+        run: python3 scripts/check_private.py --root .
+      - name: Run tests
+        run: python3 scripts/run_tests.py
+      - name: Run example status command
+        run: ./mac-ci status --config example-config.yml --json
+      - name: Check reproducible release archive
+        run: |
+          python3 scripts/build_release.py --output-dir "$RUNNER_TEMP/build-a"
+          python3 scripts/build_release.py --output-dir "$RUNNER_TEMP/build-b"
+          cmp "$RUNNER_TEMP/build-a/mac-ci.tar.gz" "$RUNNER_TEMP/build-b/mac-ci.tar.gz"
+          cmp "$RUNNER_TEMP/build-a/mac-ci.tar.gz.sha256" "$RUNNER_TEMP/build-b/mac-ci.tar.gz.sha256"
+          (cd "$RUNNER_TEMP/build-a" && sha256sum -c mac-ci.tar.gz.sha256)
