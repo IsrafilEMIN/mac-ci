@@ -63,7 +63,9 @@ Only list authors you trust with **everything the account can access**. Same-rep
 | `status` | Show last results, queued PRs, rule age, token information and active messages. |
 | `log [--last N] [--run ID] [--follow]` | Read `log.jsonl` in plain text or as JSON lines. |
 
-All five PR commands accept `--sha SHA` as an additional condition, never as permission to test an arbitrary commit. Use one data folder for manual runs and polling. Stop the watcher before a manual run. A malformed repository entry is isolated in watch mode if other entries are valid.
+All five PR commands accept `--sha SHA` to require a specific PR head. Use the full ID returned by `gate`: 40 hex characters for SHA-1 or 64 for SHA-256. A short ID or a commit that is no longer the PR head is refused. For SHA-256 repositories, use Git with `git init --object-format=sha256` support.
+
+Use one data folder for manual runs and polling. Stop the watcher before a manual run. A malformed repository entry is isolated in watch mode if other entries are valid.
 
 ## Interfaces
 
