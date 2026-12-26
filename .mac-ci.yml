@@ -1,0 +1,6 @@
+{
+  "command": [
+    "python3",
+    "scripts/run_tests.py"
+  ]
+}
