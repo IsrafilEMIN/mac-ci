@@ -1,0 +1,365 @@
+{
+  "repo": {
+    "name": "example/widgets",
+    "authors": ["Alice", "bob", "alice[bot]"],
+    "default_branch": "trunk"
+  },
+  "pr": 7,
+  "sha": "0123456789abcdef0123456789abcdef01234567",
+  "other_sha": "fedcba9876543210fedcba9876543210fedcba98",
+  "short_sha": "0123456",
+  "pull_fixtures": {
+    "eligible": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "eligible_bot": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "Alice[bot]", "type": "Bot"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "no_number": {
+      "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "wrong_number": {
+      "number": 8, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "closed": {
+      "number": 7, "state": "closed", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "draft": {
+      "number": 7, "state": "open", "draft": true, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "merged": {
+      "number": 7, "state": "open", "draft": false, "merged": true, "merged_at": "2026-12-26T00:00:00Z",
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "fork_head": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "stranger/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "fork_null_repo": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": null},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "base_fork": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "other/widgets"}}
+    },
+    "head_repo_key_missing": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567"},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "disallowed_author": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "mallory", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "missing_user": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": null,
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "no_login_user": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "missing_draft": {
+      "number": 7, "state": "open", "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "missing_state": {
+      "number": 7, "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "bad_sha": {
+      "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+      "user": {"login": "alice", "type": "User"},
+      "head": {"sha": "abc123", "repo": {"full_name": "example/widgets"}},
+      "base": {"repo": {"full_name": "example/widgets"}}
+    },
+    "not_object": []
+  },
+  "gate_cases": [
+    {"name": "eligible open non-draft same-repo pull request", "pr": 7, "pull": "eligible", "expect_sha": "0123456789abcdef0123456789abcdef01234567"},
+    {"name": "listed author matches case-insensitively including bot suffix", "pr": 7, "pull": "eligible_bot", "expect_sha": "0123456789abcdef0123456789abcdef01234567"},
+    {"name": "number is optional when fetching one pull request", "pr": 7, "pull": "no_number", "expect_sha": "0123456789abcdef0123456789abcdef01234567"},
+    {"name": "closed pull request is refused", "pr": 7, "pull": "closed", "expect_error": 2, "detail_has": ["not open"]},
+    {"name": "draft pull request is refused", "pr": 7, "pull": "draft", "expect_error": 2, "detail_has": ["draft"]},
+    {"name": "merged pull request is refused", "pr": 7, "pull": "merged", "expect_error": 2, "detail_has": ["merged"]},
+    {"name": "fork from another repository is refused", "pr": 7, "pull": "fork_head", "expect_error": 2, "detail_has": ["fork"]},
+    {"name": "fork with deleted head repository is refused", "pr": 7, "pull": "fork_null_repo", "expect_error": 2, "detail_has": ["fork"]},
+    {"name": "pull request whose base is another repository is refused", "pr": 7, "pull": "base_fork", "expect_error": 2, "detail_has": ["not from"]},
+    {"name": "missing head repository key is malformed", "pr": 7, "pull": "head_repo_key_missing", "expect_error": 69, "detail_has": ["head or base repository"]},
+    {"name": "unlisted author is refused", "pr": 7, "pull": "disallowed_author", "expect_error": 2, "detail_has": ["not an allowed author"]},
+    {"name": "pull request without user is refused", "pr": 7, "pull": "missing_user", "expect_error": 2, "detail_has": ["no GitHub author"]},
+    {"name": "pull request without author login is refused", "pr": 7, "pull": "no_login_user", "expect_error": 2, "detail_has": ["no GitHub author"]},
+    {"name": "missing draft flag is malformed so it fails closed", "pr": 7, "pull": "missing_draft", "expect_error": 69, "detail_has": ["draft flag"]},
+    {"name": "missing state is malformed", "pr": 7, "pull": "missing_state", "expect_error": 69, "detail_has": ["state"]},
+    {"name": "non commit head sha is malformed", "pr": 7, "pull": "bad_sha", "expect_error": 69, "detail_has": ["head commit"]},
+    {"name": "pull request number mismatch is malformed", "pr": 7, "pull": "wrong_number", "expect_error": 69, "detail_has": ["number"]},
+    {"name": "non-object pull request is malformed", "pr": 7, "pull": "not_object", "expect_error": 69, "detail_has": ["not an object"]},
+    {"name": "matching requested sha is accepted", "pr": 7, "pull": "eligible", "sha_arg": "0123456789abcdef0123456789abcdef01234567", "expect_sha": "0123456789abcdef0123456789abcdef01234567"},
+    {"name": "requested other commit is refused", "pr": 7, "pull": "eligible", "sha_arg": "fedcba9876543210fedcba9876543210fedcba98", "expect_error": 2, "detail_has": ["not the head"]},
+    {"name": "requested abbreviated sha is refused", "pr": 7, "pull": "eligible", "sha_arg": "0123456", "expect_error": 2, "detail_has": ["not the head"]},
+    {"name": "404 pull request is refused", "pr": 7, "api_error": {"status": 404, "detail": "GitHub API returned 404 for GET /repos/example/widgets/pulls/7: Not Found"}, "expect_error": 2, "detail_has": ["not found"]},
+    {"name": "GitHub 500 error propagates as 69", "pr": 7, "api_error": {"status": 500, "detail": "GitHub API returned 500 for GET /repos/example/widgets/pulls/7: Server Error"}, "expect_error": 69, "detail_has": ["GitHub API returned 500"]},
+    {"name": "network failure propagates as 69", "pr": 7, "api_error": {"code": 69, "detail": "GitHub did not answer"}, "expect_error": 69, "detail_has": ["did not answer"]}
+  ],
+  "config_cases": [
+    {"name": "empty author list runs nothing", "repo": {"name": "example/widgets", "authors": [], "default_branch": "trunk"}, "detail_has": ["repos[0].authors"]},
+    {"name": "star wildcard author runs nothing", "repo": {"name": "example/widgets", "authors": ["*"], "default_branch": "trunk"}, "detail_has": ["repos[0].authors"]},
+    {"name": "question mark wildcard author runs nothing", "repo": {"name": "example/widgets", "authors": ["ali?"], "default_branch": "trunk"}, "detail_has": ["repos[0].authors"]},
+    {"name": "missing authors runs nothing", "repo": {"name": "example/widgets", "default_branch": "trunk"}, "detail_has": ["repos[0].authors"]},
+    {"name": "unknown field runs nothing", "repo": {"name": "example/widgets", "authors": ["alice"], "default_branch": "trunk", "forks": true}, "detail_has": ["unknown field", "forks"]},
+    {"name": "invalid repository name runs nothing", "repo": {"name": "../widgets", "authors": ["alice"], "default_branch": "trunk"}, "detail_has": ["repos[0].name"]},
+    {"name": "missing default branch runs nothing", "repo": {"name": "example/widgets", "authors": ["alice"]}, "detail_has": ["repos[0].default_branch"]},
+    {"name": "non-object repository runs nothing", "repo": "example/widgets", "detail_has": ["must be an object"]}
+  ],
+  "pulls_cases": [
+    {
+      "name": "one page keeps eligible open pull requests only",
+      "pages": [[["eligible", 1], ["draft", 2], ["fork_head", 3], ["closed", 4], ["disallowed_author", 5], ["eligible_bot", 6]]],
+      "expect": [1, 6],
+      "expect_calls": 1
+    },
+    {
+      "name": "paginates full pages until a short page",
+      "per_page": 2,
+      "pages": [
+        [["eligible", 1], ["draft", 2]],
+        [["fork_head", 3], ["eligible_bot", 4]],
+        [["closed", 5]]
+      ],
+      "expect": [1, 4],
+      "expect_calls": 3
+    },
+    {
+      "name": "empty open list returns nothing",
+      "pages": [[]],
+      "expect": [],
+      "expect_calls": 1
+    },
+    {
+      "name": "duplicate pull request numbers across pages are deduplicated",
+      "per_page": 2,
+      "pages": [
+        [["eligible", 1], ["eligible_bot", 2]],
+        [["eligible", 1], ["eligible_bot", 3]]
+      ],
+      "expect": [1, 2, 3],
+      "expect_calls": 3
+    },
+    {
+      "name": "missing draft flag in list is malformed",
+      "pages": [["missing_draft"]],
+      "expect_error": 69,
+      "detail_has": ["draft flag"]
+    },
+    {
+      "name": "missing number in list is malformed",
+      "pages": [["no_number"]],
+      "expect_error": 69,
+      "detail_has": ["number"]
+    },
+    {
+      "name": "non-list page is malformed",
+      "pages": [{"bad": true}],
+      "expect_error": 69,
+      "detail_has": ["unexpected pull request list"]
+    },
+    {
+      "name": "api error propagates",
+      "pages": [{"api_error": {"status": 403, "detail": "GitHub API returned 403 for GET /repos/example/widgets/pulls?state=open&per_page=100&page=1: forbidden"}}],
+      "expect_error": 69,
+      "detail_has": ["GitHub API returned 403"],
+      "expect_calls": 1
+    },
+    {
+      "name": "pagination cap fails closed",
+      "per_page": 1,
+      "max_pages": 1,
+      "pages": [[["eligible", 1]]],
+      "expect_error": 69,
+      "detail_has": ["did not end"],
+      "expect_calls": 1
+    }
+  ],
+  "docs_cases": [
+    {
+      "name": "markdown outside tests is docs only",
+      "pages": [[{"filename": "README.md", "status": "modified"}, {"filename": "docs/guide.md", "status": "added"}]],
+      "expect": true
+    },
+    {
+      "name": "empty changed file list is not docs only",
+      "pages": [[]],
+      "expect": false
+    },
+    {
+      "name": "mixed code file is not docs only",
+      "pages": [[{"filename": "README.md"}, {"filename": "src/app.py"}]],
+      "expect": false
+    },
+    {
+      "name": "markdown under tests is not docs only",
+      "pages": [[{"filename": "tests/plan.md", "status": "modified"}]],
+      "expect": false
+    },
+    {
+      "name": "uppercase markdown extension is docs only",
+      "pages": [[{"filename": "docs/README.MD", "status": "modified"}]],
+      "expect": true
+    },
+    {
+      "name": "removed markdown is docs only",
+      "pages": [[{"filename": "old.md", "status": "removed"}]],
+      "expect": true
+    },
+    {
+      "name": "rename markdown to markdown is docs only",
+      "pages": [[{"filename": "docs/new.md", "status": "renamed", "previous_filename": "docs/old.md"}]],
+      "expect": true
+    },
+    {
+      "name": "rename code to markdown is not docs only",
+      "pages": [[{"filename": "docs/new.md", "status": "renamed", "previous_filename": "src/app.py"}]],
+      "expect": false
+    },
+    {
+      "name": "rename markdown to code is not docs only",
+      "pages": [[{"filename": "src/app.py", "status": "renamed", "previous_filename": "docs/old.md"}]],
+      "expect": false
+    },
+    {
+      "name": "rename without previous filename is not docs only",
+      "pages": [[{"filename": "docs/new.md", "status": "renamed"}]],
+      "expect": false
+    },
+    {
+      "name": "previous filename code without status is not docs only",
+      "pages": [[{"filename": "docs/new.md", "previous_filename": "src/app.py"}]],
+      "expect": false
+    },
+    {
+      "name": "copied markdown status is not docs only",
+      "pages": [[{"filename": "docs/copy.md", "status": "copied"}]],
+      "expect": false
+    },
+    {
+      "name": "missing filename is not docs only",
+      "pages": [[{"status": "modified"}]],
+      "expect": false
+    },
+    {
+      "name": "markdown without status is docs only",
+      "pages": [[{"filename": "NOTES.md"}]],
+      "expect": true
+    },
+    {
+      "name": "text file is not docs only",
+      "pages": [[{"filename": "notes.txt"}]],
+      "expect": false
+    },
+    {
+      "name": "non-object file entry is not docs only",
+      "pages": [[["not", "an", "object"]]],
+      "expect": false
+    },
+    {
+      "name": "pagination stops on short page after docs",
+      "per_page": 2,
+      "pages": [
+        [{"filename": "a.md"}, {"filename": "b.md"}],
+        [{"filename": "c.md"}]
+      ],
+      "expect": true,
+      "expect_calls": 2
+    },
+    {
+      "name": "code on a later page is not docs only",
+      "per_page": 2,
+      "pages": [
+        [{"filename": "a.md"}, {"filename": "b.md"}],
+        [{"filename": "src/x.py"}]
+      ],
+      "expect": false,
+      "expect_calls": 2
+    },
+    {
+      "name": "truncated file listing at cap is never green",
+      "per_page": 1,
+      "max_files": 2,
+      "pages": [
+        [{"filename": "a.md"}],
+        [{"filename": "b.md"}]
+      ],
+      "expect": false,
+      "expect_calls": 2
+    },
+    {
+      "name": "pagination cap raises Error 69",
+      "per_page": 1,
+      "max_pages": 1,
+      "pages": [
+        [{"filename": "a.md"}]
+      ],
+      "expect_error": 69,
+      "detail_has": ["did not end"],
+      "expect_calls": 1
+    },
+    {
+      "name": "non-list file page is malformed",
+      "pages": [{"bad": "list"}],
+      "expect_error": 69,
+      "detail_has": ["unexpected changed-file list"]
+    },
+    {
+      "name": "api error while listing files propagates",
+      "pages": [{"api_error": {"status": 403, "detail": "GitHub API returned 403 for GET files: forbidden"}}],
+      "expect_error": 69,
+      "detail_has": ["GitHub API returned 403"]
+    },
+    {
+      "name": "invalid repository config fails closed before calling GitHub",
+      "pages": [],
+      "repo": {"name": "example/widgets", "authors": [], "default_branch": "trunk"},
+      "expect_error": 2,
+      "detail_has": ["repos[0].authors"],
+      "expect_calls": 0
+    }
+  ]
+}

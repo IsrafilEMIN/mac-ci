@@ -1,0 +1,13 @@
+{
+  "defaults": {"interval": 60, "time_limit": 600, "status_name": "mac-local", "log_days": 30, "alert": []},
+  "invalid": {
+    "interval": "0s", "time_limit": 0, "log_days": true, "status_name": "", "data_dir": "relative",
+    "alert": "send", "github_token_cmd": [], "not_a_setting": true, "repos": [],
+    "repos.unknown": true, "repos.name": "../widgets", "repos.default_branch": "../tag",
+    "repos.authors": ["*"]
+  },
+  "status": ["format", "program", "facts", "messages", "state"],
+  "message": ["id", "text", "do", "since"],
+  "log": ["format", "time", "level", "run", "block", "text"],
+  "syntax": [["unknown"], ["run", "example/widgets", "0"], ["log", "--last", "-1"]]
+}

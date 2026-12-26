@@ -1,0 +1,319 @@
+{
+  "repo": {
+    "name": "example/widgets",
+    "authors": ["alice", "alice[bot]"],
+    "default_branch": "trunk"
+  },
+  "status_name": "mac-local",
+  "meta": {
+    "default_branch": "trunk",
+    "permissions": {"admin": false, "push": false, "pull": true}
+  },
+  "details": {
+    "safe": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local", "integration_id": null}]}},
+        {"type": "non_fast_forward"},
+        {"type": "deletion"}
+      ],
+      "bypass_actors": []
+    },
+    "safe_exact": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["refs/heads/trunk"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "safe_all": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~ALL"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "safe_contexts": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"contexts": ["mac-local"]}}
+      ],
+      "bypass_actors": []
+    },
+    "no_status": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [{"type": "pull_request", "parameters": {}}],
+      "bypass_actors": []
+    },
+    "wrong_context": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "other-check"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "no_pull_request": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "wrong_branch": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["refs/heads/main"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "excluded": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": ["refs/heads/trunk"]}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "include_empty": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": [], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "bypass_integration": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": [{"actor_id": 123, "actor_type": "Integration", "bypass_mode": "always"}]
+    },
+    "bypass_admin": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": [{"actor_id": 5, "actor_type": "RepositoryRole", "bypass_mode": "always"}]
+    },
+    "bypass_org_admin": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": [{"actor_id": 1, "actor_type": "OrganizationAdmin", "bypass_mode": "always"}]
+    },
+    "bypass_missing": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ]
+    },
+    "bypass_null": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": null
+    },
+    "disabled_detail": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "disabled",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "tag_detail": {
+      "id": 1, "name": "main", "target": "tag", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}}
+      ],
+      "bypass_actors": []
+    },
+    "malformed_rule": {
+      "id": 1, "name": "main", "target": "branch", "enforcement": "active",
+      "conditions": {"ref_name": {"include": ["~DEFAULT_BRANCH"], "exclude": []}},
+      "rules": [
+        {"type": "pull_request", "parameters": {}},
+        {"type": "required_status_checks", "parameters": {"required_status_checks": [{"context": "mac-local"}]}},
+        "not-an-object"
+      ],
+      "bypass_actors": []
+    }
+  },
+  "protections": {
+    "safe": {
+      "required_status_checks": {
+        "contexts": ["mac-local"],
+        "checks": [{"context": "mac-local", "app_id": null}]
+      },
+      "required_pull_request_reviews": {"required_approving_review_count": 1}
+    },
+    "safe_contexts": {
+      "required_status_checks": {"contexts": ["mac-local"]},
+      "required_pull_request_reviews": {}
+    },
+    "safe_checks": {
+      "required_status_checks": {"checks": [{"context": "mac-local", "app_id": null}]},
+      "required_pull_request_reviews": {"required_approving_review_count": 1}
+    },
+    "wrong_context": {
+      "required_status_checks": {"contexts": ["other-check"], "checks": [{"context": "other-check"}]},
+      "required_pull_request_reviews": {}
+    },
+    "malformed_contexts": {
+      "required_status_checks": {"contexts": "mac-local"},
+      "required_pull_request_reviews": {}
+    },
+    "malformed_checks": {
+      "required_status_checks": {"checks": [{"context": "mac-local"}, "bad"]},
+      "required_pull_request_reviews": {}
+    },
+    "missing_reviews": {
+      "required_status_checks": {"contexts": ["mac-local"]}
+    },
+    "null_reviews": {
+      "required_status_checks": {"contexts": ["mac-local"]},
+      "required_pull_request_reviews": null
+    },
+    "malformed_reviews": {
+      "required_status_checks": {"contexts": ["mac-local"]},
+      "required_pull_request_reviews": []
+    },
+    "missing_status_checks": {
+      "required_pull_request_reviews": {}
+    },
+    "null_status_checks": {
+      "required_status_checks": null,
+      "required_pull_request_reviews": {}
+    }
+  },
+  "summary": {"id": 1, "target": "branch", "enforcement": "active"},
+  "cases": [
+    {"name": "safe ruleset with default branch pattern", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "safe"}, "expect": true},
+    {"name": "safe ruleset with exact default branch ref", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "safe_exact"}, "expect": true},
+    {"name": "safe ruleset with all-branch pattern", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "safe_all"}, "expect": true},
+    {"name": "required status via legacy contexts list", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "safe_contexts"}, "expect": true},
+    {"name": "missing required status fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "no_status"}, "expect": false},
+    {"name": "different required context fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "wrong_context"}, "expect": false},
+    {"name": "missing pull request rule fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "no_pull_request"}, "expect": false},
+    {"name": "ruleset for another branch fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "wrong_branch"}, "expect": false},
+    {"name": "ruleset with branch exclusions fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "excluded"}, "expect": false},
+    {"name": "empty include list fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "include_empty"}, "expect": false},
+    {"name": "integration bypass fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "bypass_integration"}, "expect": false},
+    {"name": "repository admin bypass fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "bypass_admin"}, "expect": false},
+    {"name": "organization admin bypass fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "bypass_org_admin"}, "expect": false},
+    {"name": "missing bypass actors fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "bypass_missing"}, "expect": false},
+    {"name": "null bypass actors fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "bypass_null"}, "expect": false},
+    {"name": "disabled summary ruleset is skipped", "rulesets": [{"id": 1, "target": "branch", "enforcement": "disabled"}], "details": {"1": "safe"}, "expect": false},
+    {"name": "tag summary ruleset is skipped", "rulesets": [{"id": 1, "target": "tag", "enforcement": "active"}], "details": {"1": "safe"}, "expect": false},
+    {"name": "disabled detail ruleset is skipped", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "disabled_detail"}, "expect": false},
+    {"name": "tag detail ruleset is skipped", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "tag_detail"}, "expect": false},
+    {"name": "malformed rule entry fails closed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "malformed_rule"}, "expect": false},
+    {
+      "name": "one safe active ruleset among unsafe ones is enough",
+      "rulesets": [
+        {"id": 1, "target": "branch", "enforcement": "active"},
+        {"id": 2, "target": "branch", "enforcement": "active"}
+      ],
+      "details": {"1": "no_status", "2": "safe"},
+      "expect": true
+    },
+    {"name": "actual repository default branch mismatch fails closed", "meta": {"default_branch": "main", "permissions": {"admin": false, "push": false}}, "rulesets": [], "expect": false, "expect_calls": 1},
+    {"name": "actual repository default branch missing fails closed", "meta": {"permissions": {"admin": false, "push": false}}, "rulesets": [], "expect": false, "expect_calls": 1},
+    {"name": "admin token permission fails closed", "meta": {"default_branch": "trunk", "permissions": {"admin": true, "push": false}}, "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "safe"}, "expect": false, "expect_calls": 1},
+    {"name": "push token permission fails closed", "meta": {"default_branch": "trunk", "permissions": {"admin": false, "push": true}}, "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "safe"}, "expect": false, "expect_calls": 1},
+    {"name": "maintain token permission fails closed", "meta": {"default_branch": "trunk", "permissions": {"admin": false, "push": false, "maintain": true}}, "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "safe"}, "expect": false, "expect_calls": 1},
+    {"name": "missing permissions fails closed", "meta": {"default_branch": "trunk"}, "rulesets": [], "expect": false, "expect_calls": 1},
+    {"name": "repository metadata non-object is malformed", "meta_value": [], "expect_error": 69, "detail_has": ["unexpected repository data"], "expect_calls": 1},
+    {"name": "repository metadata api error propagates", "meta_error": {"status": 403, "detail": "GitHub API returned 403 for GET /repos/example/widgets: forbidden"}, "expect_error": 69, "detail_has": ["GitHub API returned 403"], "expect_calls": 1},
+    {"name": "ruleset list api error propagates", "rulesets": [], "list_error": {"status": 404, "detail": "GitHub API returned 404 for GET /repos/example/widgets/rulesets: Not Found"}, "expect_error": 69, "detail_has": ["GitHub API returned 404"], "error_status": 404, "expect_calls": 2},
+    {"name": "ruleset list non-list is malformed", "list_value": {"bad": true}, "expect_error": 69, "detail_has": ["unexpected ruleset list"], "expect_calls": 2},
+    {"name": "ruleset detail api error propagates", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": {"api_error": {"status": 500, "detail": "GitHub API returned 500 for GET /repos/example/widgets/rulesets/1: Server Error"}}}, "expect_error": 69, "detail_has": ["GitHub API returned 500"], "expect_calls": 3},
+    {"name": "ruleset detail non-object is malformed", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": []}, "expect_error": 69, "detail_has": ["unexpected ruleset 1"], "expect_calls": 3},
+    {"name": "non-object ruleset summary is malformed", "list_value": ["not-a-summary"], "expect_error": 69, "detail_has": ["unexpected ruleset entry"], "expect_calls": 2},
+    {"name": "ruleset summary without id is malformed", "rulesets": [{"target": "branch", "enforcement": "active"}], "expect_error": 69, "detail_has": ["without an id"], "expect_calls": 2},
+    {
+      "name": "paginated ruleset list finds safe ruleset on later page",
+      "per_page": 1,
+      "ruleset_pages": [
+        [{"id": 1, "target": "tag", "enforcement": "active"}],
+        [{"id": 2, "target": "branch", "enforcement": "disabled"}],
+        [{"id": 3, "target": "branch", "enforcement": "active"}]
+      ],
+      "details": {"3": "safe"},
+      "expect": true,
+      "expect_calls": 6
+    },
+    {
+      "name": "ruleset pagination cap fails closed",
+      "per_page": 1,
+      "max_pages": 2,
+      "ruleset_pages": [
+        [{"id": 1, "target": "tag", "enforcement": "active"}],
+        [{"id": 2, "target": "tag", "enforcement": "active"}]
+      ],
+      "expect_error": 69,
+      "detail_has": ["did not end"],
+      "expect_calls": 3
+    },
+    {"name": "classic branch protection fallback accepts safe protection", "rulesets": [], "protection": "safe", "expect": true},
+    {"name": "classic branch protection fallback accepts contexts list", "rulesets": [], "protection": "safe_contexts", "expect": true},
+    {"name": "classic branch protection fallback accepts checks context", "rulesets": [], "protection": "safe_checks", "expect": true},
+    {"name": "classic branch protection fallback runs when active rulesets are unsafe", "rulesets": [{"id": 1, "target": "branch", "enforcement": "active"}], "details": {"1": "no_status"}, "protection": "safe", "expect": true},
+    {"name": "classic branch protection wrong context fails closed", "rulesets": [], "protection": "wrong_context", "expect": false},
+    {"name": "classic branch protection missing status checks fails closed", "rulesets": [], "protection": "missing_status_checks", "expect": false},
+    {"name": "classic branch protection null status checks fails closed", "rulesets": [], "protection": "null_status_checks", "expect": false},
+    {"name": "classic branch protection malformed contexts fails closed", "rulesets": [], "protection": "malformed_contexts", "expect": false},
+    {"name": "classic branch protection malformed checks fails closed", "rulesets": [], "protection": "malformed_checks", "expect": false},
+    {"name": "classic branch protection missing pull request reviews fails closed", "rulesets": [], "protection": "missing_reviews", "expect": false},
+    {"name": "classic branch protection null pull request reviews fails closed", "rulesets": [], "protection": "null_reviews", "expect": false},
+    {"name": "classic branch protection malformed pull request reviews fails closed", "rulesets": [], "protection": "malformed_reviews", "expect": false},
+    {"name": "classic branch protection non-object is malformed", "rulesets": [], "protection": [], "expect": false},
+    {"name": "classic branch protection 404 fails closed", "rulesets": [], "protection": {"api_error": {"status": 404, "detail": "GitHub API returned 404 for GET /repos/example/widgets/branches/trunk/protection: Not Found"}}, "expect": false},
+    {"name": "classic branch protection 403 propagates", "rulesets": [], "protection": {"api_error": {"status": 403, "detail": "GitHub API returned 403 for GET /repos/example/widgets/branches/trunk/protection: forbidden"}}, "expect_error": 69, "detail_has": ["GitHub API returned 403"], "error_status": 403},
+    {"name": "classic branch protection server error propagates", "rulesets": [], "protection": {"api_error": {"status": 500, "detail": "GitHub API returned 500 for GET /repos/example/widgets/branches/trunk/protection: Server Error"}}, "expect_error": 69, "detail_has": ["GitHub API returned 500"], "error_status": 500},
+    {"name": "classic branch protection ignored when no-push guard fails", "meta": {"default_branch": "trunk", "permissions": {"admin": false, "push": true}}, "rulesets": [], "protection": "safe", "expect": false, "expect_calls": 1},
+    {"name": "classic branch protection ignored when no-admin guard fails", "meta": {"default_branch": "trunk", "permissions": {"admin": true, "push": false}}, "rulesets": [], "protection": "safe", "expect": false, "expect_calls": 1}
+  ],
+  "config_cases": [
+    {"name": "empty authors fails closed", "repo": {"name": "example/widgets", "authors": [], "default_branch": "trunk"}},
+    {"name": "wildcard author fails closed", "repo": {"name": "example/widgets", "authors": ["*"], "default_branch": "trunk"}},
+    {"name": "unknown field fails closed", "repo": {"name": "example/widgets", "authors": ["alice"], "default_branch": "trunk", "forks": true}},
+    {"name": "missing default branch fails closed", "repo": {"name": "example/widgets", "authors": ["alice"]}},
+    {"name": "invalid repository name fails closed", "repo": {"name": "../widgets", "authors": ["alice"], "default_branch": "trunk"}},
+    {"name": "non-object repository fails closed", "repo": "example/widgets"},
+    {"name": "empty status name fails closed", "status_name": ""},
+    {"name": "non-printable status name fails closed", "status_name": "mac\nlocal"}
+  ]
+}

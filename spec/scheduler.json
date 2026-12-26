@@ -1,0 +1,23 @@
+{
+  "run": [
+    {"name":"pass", "code":0, "result":{"planned":2,"passed":2,"failed":0}, "block":"report"},
+    {"name":"failure posted", "code":1, "result":{"planned":2,"passed":1,"failed":1}, "block":"test"},
+    {"name":"timeout posted", "code":124, "result":{"planned":2,"passed":0,"failed":0}, "block":"test"},
+    {"name":"only documents", "code":0, "result":{"planned":0,"passed":0,"failed":0,"skipped":true}, "block":"gate"},
+    {"name":"closed before posting", "error":"report", "code":2, "block":"report"},
+    {"name":"post unavailable", "error":"report", "code":69, "block":"report"},
+    {"name":"missing test settings", "error":"recipe", "code":78, "block":"recipe"}
+  ],
+  "rounds": [
+    {"time":0, "heads":{"1":"a","2":"b"}, "runs":[1], "waiting":[2]},
+    {"time":10, "heads":{"1":"c","2":"b"}, "runs":[2], "waiting":[1]},
+    {"time":20, "heads":{"1":"c","2":"b"}, "runs":[1], "waiting":[]},
+    {"time":30, "heads":{"1":"c","2":"b"}, "runs":[], "waiting":[]},
+    {"time":86400, "heads":{"1":"d"}, "runs":[1], "waiting":[]}
+  ],
+  "backoff": [
+    {"time":0, "attempts":1}, {"time":9, "attempts":1}, {"time":10, "attempts":2},
+    {"time":29, "attempts":2}, {"time":30, "attempts":3}, {"time":89, "attempts":3},
+    {"time":90, "attempts":4}
+  ]
+}

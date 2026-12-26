@@ -1,0 +1,23 @@
+{
+  "status": {
+    "format": 1, "program": "mac-ci", "state": "ok", "messages": [],
+    "facts": [
+      {"name":"org/a last", "text":"PR #3 abc exit 1 at 2027-01-01T00:00:00Z"},
+      {"name":"org/a waiting", "text":"#4, #8"},
+      {"name":"org/a rules", "text":"safe at 2027-01-01T00:00:00Z, 60s ago"},
+      {"name":"org/b last", "text":"no result"},
+      {"name":"org/b waiting", "text":"none"},
+      {"name":"org/b rules", "text":"not checked"},
+      {"name":"token expiry", "text":"2027-01-01T00:02:00Z"}
+    ]
+  },
+  "expires": [[null,"ok"],[1798761661,"ok"],[1798761660,"attention"],[1798761659,"attention"]],
+  "messages": [
+    ["a","first","fix",["a"]], ["a","first","fix",["a"]],
+    ["a","changed","retry",["a"]], ["b","other","read",["a","b"]],
+    ["a",null,null,["b"]], ["a",null,null,["b"]], ["b",null,null,[]]
+  ],
+  "events": [["begin","a","first","fix"],["begin","b","other","read"],["end","a","changed","retry"],["end","b","other","read"]],
+  "log": [["1","info","start"],["2","error","broken"],["1","warning","two\nlines"],["2","info","end"]],
+  "filters": [[null,null,[0,1,2,3]],[1,"1",[2]],[2,null,[2,3]],[0,null,[]],[null,"x",[]]]
+}

@@ -1,0 +1,342 @@
+{
+  "repo": {
+    "name": "example/widgets",
+    "authors": ["Alice", "bob"],
+    "default_branch": "trunk"
+  },
+  "pr": 7,
+  "sha": "0123456789abcdef0123456789abcdef01234567",
+  "other_sha": "fedcba9876543210fedcba9876543210fedcba98",
+  "status_name": "mac-local",
+  "default_result": {"code": 0, "planned": 1, "passed": 1, "failed": 0},
+  "pull": {
+    "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+    "user": {"login": "alice", "type": "User"},
+    "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+    "base": {"repo": {"full_name": "example/widgets"}}
+  },
+  "other_pull": {
+    "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+    "user": {"login": "alice", "type": "User"},
+    "head": {"sha": "fedcba9876543210fedcba9876543210fedcba98", "repo": {"full_name": "example/widgets"}},
+    "base": {"repo": {"full_name": "example/widgets"}}
+  },
+  "closed_pull": {
+    "number": 7, "state": "closed", "draft": false, "merged": false, "merged_at": null,
+    "user": {"login": "alice", "type": "User"},
+    "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+    "base": {"repo": {"full_name": "example/widgets"}}
+  },
+  "fork_pull": {
+    "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+    "user": {"login": "alice", "type": "User"},
+    "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "stranger/widgets"}},
+    "base": {"repo": {"full_name": "example/widgets"}}
+  },
+  "disallowed_pull": {
+    "number": 7, "state": "open", "draft": false, "merged": false, "merged_at": null,
+    "user": {"login": "mallory", "type": "User"},
+    "head": {"sha": "0123456789abcdef0123456789abcdef01234567", "repo": {"full_name": "example/widgets"}},
+    "base": {"repo": {"full_name": "example/widgets"}}
+  },
+  "result_cases": [
+    {"name": "green result posts success once", "result": {"code": 0, "planned": 3, "passed": 3, "failed": 0}, "expect_state": "success", "description_has": ["3 passed of 3"], "comment_has": ["Mac tests: passed", "Tests: 3 passed, 0 failed, 3 planned.", "0123456789abcdef0123456789abcdef01234567"]},
+    {"name": "single passing test is green", "result": {"code": 0, "planned": 1, "passed": 1, "failed": 0}, "expect_state": "success", "description_has": ["1 passed of 1"], "comment_has": ["Mac tests: passed"]},
+    {"name": "failed test posts failure", "result": {"code": 1, "planned": 3, "passed": 2, "failed": 1}, "expect_state": "failure", "description_has": ["1 failed", "2 passed", "3 planned"], "comment_has": ["Mac tests: failed", "Tests: 2 passed, 1 failed, 3 planned.", "Exit code: 1."]},
+    {"name": "failure without result posts failure", "result": {"code": 1, "planned": 0, "passed": 0, "failed": 0}, "expect_state": "failure", "description_has": ["tests failed with no result"], "comment_has": ["Mac tests: failed", "Result: tests failed with no result."]},
+    {"name": "zero planned tests with exit zero is never green", "result": {"code": 0, "planned": 0, "passed": 0, "failed": 0}, "expect_state": "error", "description_has": ["incomplete"], "comment_has": ["Mac tests: error", "Result: test result is incomplete."]},
+    {"name": "missing passed count with exit zero is never green", "result": {"code": 0, "planned": 3, "passed": 2, "failed": 0}, "expect_state": "error", "description_has": ["incomplete"], "comment_has": ["Mac tests: error"]},
+    {"name": "failed count with exit zero is never green", "result": {"code": 0, "planned": 2, "passed": 1, "failed": 1}, "expect_state": "error", "description_has": ["incomplete"], "comment_has": ["Mac tests: error"]},
+    {"name": "timeout posts error", "result": {"code": 124, "planned": 0, "passed": 0, "failed": 0}, "expect_state": "error", "description_has": ["time limit passed"], "comment_has": ["Mac tests: error", "Result: time limit passed."]},
+    {"name": "settings error from test posts error", "result": {"code": 78, "planned": 0, "passed": 0, "failed": 0}, "expect_state": "error", "description_has": ["stopped with exit code 78"], "comment_has": ["Mac tests: error", "Result: stopped with exit code 78."]},
+    {"name": "test infrastructure error posts error", "result": {"code": 69, "planned": 0, "passed": 0, "failed": 0}, "expect_state": "error", "description_has": ["stopped with exit code 69"], "comment_has": ["Mac tests: error"]},
+    {"name": "docs skipped result posts success", "result": {"code": 0, "planned": 0, "passed": 0, "failed": 0, "skipped": true}, "expect_state": "success", "description_has": ["not needed: only documents changed"], "comment_has": ["Mac tests: not needed", "Only documents changed", "not needed: only documents changed"]},
+    {"name": "skipped result with counts is invalid and not green", "result": {"code": 0, "planned": 1, "passed": 0, "failed": 1, "skipped": true}, "expect_state": "error", "description_has": ["skipped result is not valid"], "comment_has": ["Mac tests: error"]},
+    {"name": "extra result fields are ignored", "result": {"code": 0, "planned": 2, "passed": 2, "failed": 0, "log": "/tmp/run.log", "skipped": false}, "expect_state": "success", "description_has": ["2 passed of 2"], "comment_has": ["Mac tests: passed"]},
+    {"name": "custom status name with space is used as context", "status_name": "mac local", "result": {"code": 0, "planned": 1, "passed": 1, "failed": 0}, "expect_state": "success", "description_has": ["1 passed of 1"], "comment_has": ["Status: mac local."]}
+  ],
+  "malformed_result_cases": [
+    {"name": "missing planned is Error 70", "result": {"code": 0, "passed": 1, "failed": 0}, "detail_has": ["planned"]},
+    {"name": "boolean code is Error 70", "result": {"code": true, "planned": 1, "passed": 1, "failed": 0}, "detail_has": ["code must be an integer"]},
+    {"name": "negative count is Error 70", "result": {"code": 0, "planned": -1, "passed": 0, "failed": 0}, "detail_has": ["must not be negative"]},
+    {"name": "non-boolean skipped is Error 70", "result": {"code": 0, "planned": 1, "passed": 1, "failed": 0, "skipped": "yes"}, "detail_has": ["skipped"]},
+    {"name": "non-object result is Error 70", "result": [], "detail_has": ["not an object"]}
+  ],
+  "invalid_arg_cases": [
+    {"name": "empty status name is Error 78", "status_name": "", "expect_error": 78, "detail_has": ["status_name"]},
+    {"name": "non-printable status name is Error 78", "status_name": "mac\nlocal", "expect_error": 78, "detail_has": ["status_name"]},
+    {"name": "short sha is Error 2", "sha": "abc123", "expect_error": 2, "detail_has": ["40-character"]},
+    {"name": "zero pr is ValueError", "pr": 0, "expect_value_error": true}
+  ],
+  "comment_cases": [
+    {
+      "name": "no existing comment creates one",
+      "comment_pages": [[]],
+      "expect_write": {"method": "POST", "path": "/repos/example/widgets/issues/7/comments", "contains": ["<!-- mac-local -->", "Mac tests: passed"], "not_contains": []},
+      "expect_status": true
+    },
+    {
+      "name": "trusted allowed-author marker comment is updated",
+      "comment_pages": [[{"id": 55, "body": "<!-- mac-local -->\nold", "user": {"login": "Alice", "type": "User"}}]],
+      "expect_write": {"method": "PATCH", "path": "/repos/example/widgets/issues/comments/55", "contains": ["<!-- mac-local -->", "Mac tests: passed"], "not_contains": ["old"]},
+      "expect_status": true,
+      "expect_calls": 5
+    },
+    {
+      "name": "trusted bot marker comment is updated",
+      "comment_pages": [[{"id": 56, "body": "<!-- mac-local -->\nold", "user": {"login": "mac-ci[bot]", "type": "Bot"}}]],
+      "expect_write": {"method": "PATCH", "path": "/repos/example/widgets/issues/comments/56", "contains": ["<!-- mac-local -->", "Mac tests: passed"], "not_contains": ["old"]},
+      "expect_status": true,
+      "expect_calls": 5
+    },
+    {
+      "name": "untrusted author marker comment is ignored and a new comment is created",
+      "comment_pages": [[{"id": 57, "body": "<!-- mac-local -->\nold", "user": {"login": "mallory", "type": "User"}}]],
+      "expect_write": {"method": "POST", "path": "/repos/example/widgets/issues/7/comments", "contains": ["<!-- mac-local -->", "Mac tests: passed"], "not_contains": []},
+      "expect_status": true,
+      "expect_calls": 5
+    },
+    {
+      "name": "bot login without bot type is not trusted",
+      "comment_pages": [[{"id": 58, "body": "<!-- mac-local -->\nold", "user": {"login": "mac-ci[bot]", "type": "User"}}]],
+      "expect_write": {"method": "POST", "path": "/repos/example/widgets/issues/7/comments", "contains": ["<!-- mac-local -->"], "not_contains": []},
+      "expect_status": true
+    },
+    {
+      "name": "marker not at start of body does not match",
+      "comment_pages": [[{"id": 59, "body": "hello <!-- mac-local -->", "user": {"login": "alice", "type": "User"}}]],
+      "expect_write": {"method": "POST", "path": "/repos/example/widgets/issues/7/comments", "contains": ["<!-- mac-local -->"], "not_contains": []},
+      "expect_status": true
+    },
+    {
+      "name": "marker comment without user is ignored",
+      "comment_pages": [[{"id": 60, "body": "<!-- mac-local -->\nold"}]],
+      "expect_write": {"method": "POST", "path": "/repos/example/widgets/issues/7/comments", "contains": ["<!-- mac-local -->"], "not_contains": []},
+      "expect_status": true
+    },
+    {
+      "name": "trusted marker on a later page is updated after pagination",
+      "per_page": 1,
+      "comment_pages": [
+        [{"id": 61, "body": "hello", "user": {"login": "alice", "type": "User"}}],
+        [{"id": 62, "body": "<!-- mac-local -->\nold", "user": {"login": "alice", "type": "User"}}]
+      ],
+      "expect_write": {"method": "PATCH", "path": "/repos/example/widgets/issues/comments/62", "contains": ["<!-- mac-local -->"], "not_contains": ["old"]},
+      "expect_status": true,
+      "expect_calls": 6
+    },
+    {
+      "name": "untrusted marker before trusted marker on later page is skipped",
+      "per_page": 1,
+      "comment_pages": [
+        [{"id": 63, "body": "<!-- mac-local -->\nbad", "user": {"login": "mallory", "type": "User"}}],
+        [{"id": 64, "body": "<!-- mac-local -->\nold", "user": {"login": "mac-ci[bot]", "type": "Bot"}}]
+      ],
+      "expect_write": {"method": "PATCH", "path": "/repos/example/widgets/issues/comments/64", "contains": ["<!-- mac-local -->"], "not_contains": ["old"]},
+      "expect_status": true,
+      "expect_calls": 6
+    },
+    {
+      "name": "non-list comment page is malformed",
+      "comment_pages": [{"bad": "list"}],
+      "expect_error": 69,
+      "detail_has": ["unexpected comment list"],
+      "expect_calls": 1,
+      "expect_comment_writes": 0,
+      "expect_status": false
+    },
+    {
+      "name": "non-object comment is malformed",
+      "comment_pages": [[["not", "object"]]],
+      "expect_error": 69,
+      "detail_has": ["unexpected comment"],
+      "expect_calls": 1,
+      "expect_comment_writes": 0,
+      "expect_status": false
+    },
+    {
+      "name": "comment without text is malformed",
+      "comment_pages": [[{"id": 65, "body": null, "user": {"login": "alice", "type": "User"}}]],
+      "expect_error": 69,
+      "detail_has": ["without text"],
+      "expect_calls": 1,
+      "expect_comment_writes": 0,
+      "expect_status": false
+    },
+    {
+      "name": "trusted marker without id is malformed",
+      "comment_pages": [[{"body": "<!-- mac-local -->\nold", "user": {"login": "alice", "type": "User"}}]],
+      "expect_error": 69,
+      "detail_has": ["without an id"],
+      "expect_calls": 1,
+      "expect_comment_writes": 0,
+      "expect_status": false
+    },
+    {
+      "name": "comment pagination cap fails closed",
+      "per_page": 1,
+      "max_pages": 1,
+      "comment_pages": [[{"id": 66, "body": "hello", "user": {"login": "alice", "type": "User"}}]],
+      "expect_error": 69,
+      "detail_has": ["did not end"],
+      "expect_calls": 1,
+      "expect_comment_writes": 0,
+      "expect_status": false
+    },
+    {
+      "name": "comment list api error propagates",
+      "comment_pages": [{"api_error": {"status": 403, "detail": "GitHub API returned 403 for GET comments: forbidden"}}],
+      "expect_error": 69,
+      "detail_has": ["GitHub API returned 403"],
+      "expect_calls": 1,
+      "expect_comment_writes": 0,
+      "expect_status": false
+    },
+    {
+      "name": "comment patch failure stops before status",
+      "comment_pages": [[{"id": 55, "body": "<!-- mac-local -->\nold", "user": {"login": "alice", "type": "User"}}]],
+      "patch_error": {"status": 500, "detail": "GitHub API returned 500 for PATCH comment: Server Error"},
+      "expect_error": 69,
+      "detail_has": ["GitHub API returned 500"],
+      "expect_comment_writes": 1,
+      "expect_status": false
+    },
+    {
+      "name": "status failure propagates after comment write",
+      "status_error": {"status": 403, "detail": "GitHub API returned 403 for POST status: forbidden"},
+      "expect_error": 69,
+      "detail_has": ["GitHub API returned 403"],
+      "expect_comment_writes": 1,
+      "expect_status_attempt": true
+    }
+  ],
+  "stale_cases": [
+    {
+      "name": "closed pull request refuses before writes",
+      "gate": "closed_pull",
+      "expect_error": 2,
+      "detail_has": ["not open"],
+      "expect_comment_writes": 0,
+      "expect_status_writes": 0
+    },
+    {
+      "name": "fork pull request refuses before writes",
+      "gate": "fork_pull",
+      "expect_error": 2,
+      "detail_has": ["fork"],
+      "expect_comment_writes": 0,
+      "expect_status_writes": 0
+    },
+    {
+      "name": "disallowed pull request author refuses before writes",
+      "gate": "disallowed_pull",
+      "expect_error": 2,
+      "detail_has": ["not an allowed author"],
+      "expect_comment_writes": 0,
+      "expect_status_writes": 0
+    },
+    {
+      "name": "wrong sha refuses before writes",
+      "sha": "fedcba9876543210fedcba9876543210fedcba98",
+      "expect_error": 2,
+      "detail_has": ["not the head"],
+      "expect_comment_writes": 0,
+      "expect_status_writes": 0
+    },
+    {
+      "name": "404 pull request refuses before writes",
+      "gate_error": {"status": 404, "detail": "GitHub API returned 404 for GET /repos/example/widgets/pulls/7: Not Found"},
+      "expect_error": 2,
+      "detail_has": ["not found"],
+      "expect_comment_writes": 0,
+      "expect_status_writes": 0
+    },
+    {
+      "name": "gate server error propagates before writes",
+      "gate_error": {"status": 500, "detail": "GitHub API returned 500 for GET /repos/example/widgets/pulls/7: Server Error"},
+      "expect_error": 69,
+      "detail_has": ["GitHub API returned 500"],
+      "expect_comment_writes": 0,
+      "expect_status_writes": 0
+    },
+    {
+      "name": "push between comment and status skips status",
+      "gate_sequence": ["pull", "other_pull"],
+      "expect_error": 2,
+      "detail_has": ["not the head"],
+      "expect_comment_writes": 1,
+      "expect_status_writes": 0
+    },
+    {
+      "name": "network error on second gate skips status",
+      "gate_sequence": ["pull", {"api_error": {"code": 69, "detail": "GitHub did not answer"}}],
+      "expect_error": 69,
+      "detail_has": ["did not answer"],
+      "expect_comment_writes": 1,
+      "expect_status_writes": 0
+    }
+  ],
+  "pending_cases": [
+    {
+      "name": "pending posts pending commit status",
+      "expect_data": {"state": "pending", "context": "mac-local", "description": "the Mac tests are running"},
+      "expect_calls": 1
+    },
+    {
+      "name": "pending accepts status name with space",
+      "status_name": "mac local",
+      "expect_data": {"state": "pending", "context": "mac local", "description": "the Mac tests are running"},
+      "expect_calls": 1
+    },
+    {
+      "name": "pending rejects invalid repository",
+      "repo": {"name": "example/widgets", "authors": [], "default_branch": "trunk"},
+      "expect_error": 2,
+      "detail_has": ["repos[0].authors"],
+      "expect_calls": 0
+    },
+    {
+      "name": "pending rejects short sha",
+      "sha": "abc",
+      "expect_error": 2,
+      "detail_has": ["40-character"],
+      "expect_calls": 0
+    },
+    {
+      "name": "pending rejects invalid status name",
+      "status_name": "",
+      "expect_error": 78,
+      "detail_has": ["status_name"],
+      "expect_calls": 0
+    },
+    {
+      "name": "pending api error propagates",
+      "api_error": {"status": 500, "detail": "GitHub API returned 500 for POST status: Server Error"},
+      "expect_error": 69,
+      "detail_has": ["GitHub API returned 500"],
+      "expect_calls": 1
+    }
+  ],
+  "idempotent_cases": [
+    {
+      "name": "two reports update one comment and post two statuses",
+      "results": [
+        {"code": 0, "planned": 2, "passed": 2, "failed": 0},
+        {"code": 1, "planned": 2, "passed": 1, "failed": 1}
+      ],
+      "expect_states": ["success", "failure"],
+      "comment_has": ["Mac tests: failed", "1 failed, 1 passed of 2 planned"],
+      "comment_not_contains": ["Mac tests: passed"]
+    },
+    {
+      "name": "same report twice updates the same comment",
+      "results": [
+        {"code": 0, "planned": 2, "passed": 2, "failed": 0},
+        {"code": 0, "planned": 2, "passed": 2, "failed": 0}
+      ],
+      "expect_states": ["success", "success"],
+      "comment_has": ["Mac tests: passed", "2 passed of 2"],
+      "comment_not_contains": []
+    }
+  ]
+}

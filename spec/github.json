@@ -1,0 +1,390 @@
+{
+  "now": 1700000000,
+  "sha": "0123456789abcdef0123456789abcdef01234567",
+  "request_cases": [
+    {
+      "name": "GET decodes JSON and sends bearer token",
+      "path": "/repos/example/widgets/pulls/1",
+      "responses": [
+        {"status": 200, "headers": {"x-ratelimit-remaining": "59"}, "body": {"number": 1, "draft": false}}
+      ],
+      "tokens": ["tok-1"],
+      "expect": {"number": 1, "draft": false},
+      "expect_expires": null,
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/1", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "POST sends JSON body",
+      "path": "/repos/example/widgets/statuses/0123456789abcdef0123456789abcdef01234567",
+      "method": "POST",
+      "data": {"state": "success", "context": "mac-local", "description": "1 passed of 1"},
+      "responses": [
+        {"status": 201, "body": {"id": 9}}
+      ],
+      "tokens": ["tok-post"],
+      "expect": {"id": 9},
+      "expect_expires": null,
+      "expect_calls": [
+        {
+          "method": "POST",
+          "path": "/repos/example/widgets/statuses/0123456789abcdef0123456789abcdef01234567",
+          "auth": "Bearer tok-post",
+          "content_type": "application/json",
+          "data": {"state": "success", "context": "mac-local", "description": "1 passed of 1"}
+        }
+      ]
+    },
+    {
+      "name": "empty 204 answer is None",
+      "path": "/repos/example/widgets/empty",
+      "responses": [
+        {"status": 204}
+      ],
+      "tokens": ["tok-1"],
+      "expect": null,
+      "expect_expires": null,
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/empty", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "404 is APIError 69 with status 404",
+      "path": "/repos/example/widgets/contents/.mac-ci.yml?ref=trunk",
+      "responses": [
+        {"status": 404, "body": {"message": "Not Found"}}
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 404,
+        "retry_at": 0,
+        "detail_has": ["GitHub API returned 404 for GET /repos/example/widgets/contents/.mac-ci.yml?ref=trunk: Not Found"]
+      },
+      "expect_expires": null,
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/contents/.mac-ci.yml?ref=trunk", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "403 rate limit with reset header is not retried",
+      "path": "/repos/example/widgets/pulls?state=open",
+      "responses": [
+        {
+          "status": 403,
+          "headers": {"X-RateLimit-Remaining": "0", "X-RateLimit-Reset": "1700000060"},
+          "body": {"message": "API rate limit exceeded"}
+        }
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 403,
+        "retry_at": 1700000060,
+        "detail_has": ["GitHub rate limit reached", "rate limit"],
+        "action_has": "wait until the rate limit resets"
+      },
+      "expect_expires": null,
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls?state=open", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "429 secondary rate limit uses Retry-After seconds",
+      "path": "/repos/example/widgets/pulls/2",
+      "responses": [
+        {
+          "status": 429,
+          "headers": {"retry-after": "30"},
+          "body": {"message": "You have exceeded a secondary rate limit"}
+        }
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 429,
+        "retry_at": 1700000030,
+        "detail_has": ["GitHub rate limit reached"],
+        "action_has": "wait until the rate limit resets"
+      },
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/2", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "403 rate limit message without headers waits default",
+      "path": "/repos/example/widgets/pulls/3",
+      "responses": [
+        {
+          "status": 403,
+          "body": {"message": "API rate limit exceeded for installation"}
+        }
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 403,
+        "retry_at": 1700000060,
+        "detail_has": ["GitHub rate limit reached"]
+      },
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/3", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "403 forbidden without rate limit is an error",
+      "path": "/repos/example/widgets/rulesets",
+      "responses": [
+        {
+          "status": 403,
+          "headers": {"x-ratelimit-remaining": "50"},
+          "body": {"message": "Resource not accessible by integration"}
+        }
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 403,
+        "retry_at": 0,
+        "detail_has": ["GitHub API returned 403", "Resource not accessible by integration"],
+        "action_has": "give the GitHub token the access"
+      },
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/rulesets", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "500 server error fails closed",
+      "path": "/repos/example/widgets/pulls/4",
+      "responses": [
+        {"status": 500, "body": {"message": "Server Error"}}
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 500,
+        "retry_at": 0,
+        "detail_has": ["GitHub API returned 500", "Server Error"]
+      },
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/4", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "network failure is Error 69 status 0",
+      "path": "/repos/example/widgets/pulls/5",
+      "responses": [
+        {"network_error": "connection refused"}
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 0,
+        "retry_at": 0,
+        "detail_has": ["GitHub did not answer", "connection refused"]
+      },
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/5", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "invalid JSON fails closed",
+      "path": "/repos/example/widgets/pulls/6",
+      "responses": [
+        {"status": 200, "raw": "not json"}
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 200,
+        "retry_at": 0,
+        "detail_has": ["invalid JSON"]
+      }
+    },
+    {
+      "name": "finite JSON fractions are valid API data",
+      "path": "/repos/example/widgets/pulls/7",
+      "responses": [
+        {"status": 200, "raw": "{\"score\": 0.5}"}
+      ],
+      "tokens": ["tok-1"],
+      "expect": {"score": 0.5},
+      "expect_expires": null,
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/7", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "401 refreshes token once and retries",
+      "path": "/repos/example/widgets/pulls/8",
+      "responses": [
+        {"status": 401, "body": {"message": "Bad credentials"}},
+        {"status": 200, "body": {"ok": true}}
+      ],
+      "tokens": ["old-token", "new-token"],
+      "expect": {"ok": true},
+      "expect_expires": null,
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/8", "auth": "Bearer old-token"},
+        {"method": "GET", "path": "/repos/example/widgets/pulls/8", "auth": "Bearer new-token"}
+      ]
+    },
+    {
+      "name": "401 twice marks token expired and stops",
+      "path": "/repos/example/widgets/pulls/9",
+      "responses": [
+        {"status": 401, "body": {"message": "Bad credentials"}},
+        {"status": 401, "body": {"message": "Bad credentials"}}
+      ],
+      "tokens": ["old-token", "new-token"],
+      "expect_error": {
+        "code": 69,
+        "status": 401,
+        "retry_at": 0,
+        "detail_has": ["GitHub API returned 401", "Bad credentials"]
+      },
+      "expect_expires": 1700000000,
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/9", "auth": "Bearer old-token"},
+        {"method": "GET", "path": "/repos/example/widgets/pulls/9", "auth": "Bearer new-token"}
+      ]
+    },
+    {
+      "name": "token expiration header UTC text is stored",
+      "path": "/repos/example/widgets/pulls/10",
+      "responses": [
+        {
+          "status": 200,
+          "headers": {"github-authentication-token-expiration": "2026-12-26 09:00:00 UTC"},
+          "body": {"ok": true}
+        }
+      ],
+      "tokens": ["tok-1"],
+      "expect": {"ok": true},
+      "expect_expires": 1798275600,
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/10", "auth": "Bearer tok-1"}
+      ]
+    },
+    {
+      "name": "token expiration header ISO Z is stored",
+      "path": "/repos/example/widgets/pulls/11",
+      "responses": [
+        {
+          "status": 200,
+          "headers": {"github-authentication-token-expiration": "2026-12-26T09:00:00Z"},
+          "body": {"ok": true}
+        }
+      ],
+      "tokens": ["tok-1"],
+      "expect": {"ok": true},
+      "expect_expires": 1798275600
+    },
+    {
+      "name": "JWT token expiry is stored",
+      "path": "/repos/example/widgets/pulls/12",
+      "responses": [
+        {"status": 200, "body": {"ok": true}}
+      ],
+      "jwt_exp": 1700009999,
+      "expect": {"ok": true},
+      "expect_expires": 1700009999
+    },
+    {
+      "name": "redirect status is rejected by transport check",
+      "path": "/repos/example/widgets/pulls/13",
+      "responses": [
+        {"status": 302, "headers": {"location": "https://elsewhere.example/"}}
+      ],
+      "tokens": ["tok-1"],
+      "expect_error": {
+        "code": 69,
+        "status": 302,
+        "retry_at": 0,
+        "detail_has": ["GitHub API returned 302 for GET /repos/example/widgets/pulls/13"]
+      },
+      "expect_calls": [
+        {"method": "GET", "path": "/repos/example/widgets/pulls/13", "auth": "Bearer tok-1"}
+      ]
+    }
+  ],
+  "token_cases": [
+    {
+      "name": "opaque token is returned and cached",
+      "tokens": ["tok-opaque"],
+      "repeat": 2,
+      "expect_token": "tok-opaque",
+      "expect_expires": null
+    },
+    {
+      "name": "expired JWT is refused before any request",
+      "jwt_exp": 1699999999,
+      "expect_error": {
+        "code": 69,
+        "detail_has": ["GitHub token expired"]
+      },
+      "expect_expires": 1699999999
+    },
+    {
+      "name": "token command failure is Error 69",
+      "token_cmd": {"exit": 3},
+      "expect_error": {
+        "code": 69,
+        "detail_has": ["GitHub token command failed with exit code 3"]
+      },
+      "expect_expires": 1700000000
+    },
+    {
+      "name": "empty token is refused",
+      "token_cmd": {"print": ""},
+      "expect_error": {
+        "code": 69,
+        "detail_has": ["empty or invalid token"]
+      },
+      "expect_expires": 1700000000
+    },
+    {
+      "name": "token with whitespace is refused",
+      "token_cmd": {"print": "two words\n"},
+      "expect_error": {
+        "code": 69,
+        "detail_has": ["empty or invalid token"]
+      },
+      "expect_expires": 1700000000
+    },
+    {
+      "name": "missing token command setting is Error 78",
+      "no_token_cmd": true,
+      "expect_error": {
+        "code": 78,
+        "detail_has": ["github_token_cmd"]
+      },
+      "expect_expires_missing": true
+    }
+  ],
+  "invalid_cases": [
+    {
+      "name": "path without slash is refused",
+      "action": "path_invalid",
+      "path": "repos/example/widgets/pulls/1",
+      "expect_value_error": true
+    },
+    {
+      "name": "path with whitespace is refused",
+      "action": "path_invalid",
+      "path": "/repos/example/widgets pulls",
+      "expect_value_error": true
+    },
+    {
+      "name": "unknown method is refused",
+      "action": "path_invalid",
+      "path": "/repos/example/widgets/pulls/1",
+      "method": "TRACE",
+      "expect_value_error": true
+    }
+  ],
+  "redirect_cases": [
+    {"name": "redirect handler raises HTTPError 302", "code": 302, "url": "https://evil.example/steal"}
+  ]
+}

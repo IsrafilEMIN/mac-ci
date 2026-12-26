@@ -1,0 +1,6 @@
+{
+  "repos": [
+    {"name": "example/widgets", "authors": ["example-maintainer"], "default_branch": "trunk"}
+  ],
+  "github_token_cmd": ["gh", "auth", "token"]
+}

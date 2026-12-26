@@ -1,0 +1,47 @@
+{
+  "scanner_cases": [
+    {"name": "ordinary public text", "value": "ordinary public text", "ok": true},
+    {"name": "reserved ipv4", "value": "192.0.2.44", "ok": true},
+    {"name": "reserved ipv4 second range", "value": "198.51.100.20", "ok": true},
+    {"name": "reserved ipv6", "value": "2001:db8::44", "ok": true},
+    {"name": "loopback ipv4", "value": "127.0.0.1", "ok": true},
+    {"name": "loopback ipv6", "value": "::1", "ok": true},
+    {"name": "documentation mac", "value": "00:00:5e:00:53:01", "ok": true},
+    {"name": "all zero mac", "value": "00:00:00:00:00:00", "ok": true},
+    {"name": "action reference", "value": "uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683", "ok": true},
+    {"name": "decorator", "value": "@staticmethod", "ok": true},
+    {"name": "home network ipv4", "parts": ["192", "168", "1", "20"], "joiner": ".", "ok": false, "rule": "ipv4"},
+    {"name": "private network ipv4", "parts": ["10", "20", "30", "40"], "joiner": ".", "ok": false, "rule": "ipv4"},
+    {"name": "public ipv4", "parts": ["8", "8", "8", "8"], "joiner": ".", "ok": false, "rule": "ipv4"},
+    {"name": "public ipv6", "parts": ["2001", "4860", "4860", "", "8888"], "joiner": ":", "ok": false, "rule": "ipv6"},
+    {"name": "link local ipv6", "parts": ["fe80", "", "1"], "joiner": ":", "ok": false, "rule": "ipv6"},
+    {"name": "mac address", "parts": ["02", "00", "00", "00", "00", "01"], "joiner": ":", "ok": false, "rule": "mac"},
+    {"name": "dash mac address", "parts": ["02", "00", "00", "00", "00", "02"], "joiner": "-", "ok": false, "rule": "mac"},
+    {"name": "user home path", "parts": ["", "Users", "person", "notes"], "joiner": "/", "ok": false, "rule": "home_path"},
+    {"name": "linux home path", "parts": ["", "home", "person", "notes"], "joiner": "/", "ok": false, "rule": "home_path"},
+    {"name": "windows home path", "parts": ["C:", "Users", "person", "notes"], "joiner": "\\", "ok": false, "rule": "home_path"},
+    {"name": "email address", "parts": ["person", "mail.example.test"], "joiner": "@", "ok": false, "rule": "email"},
+    {"name": "at host address", "parts": ["person", "workstation"], "joiner": "@", "ok": false, "rule": "user_host"},
+    {"name": "url userinfo", "parts": ["ssh://", "person", "workstation"], "joiner": "@", "ok": false, "rule": "user_host"}
+  ],
+  "package_required_members": [
+    "mac-ci",
+    "mac_ci/__init__.py",
+    "mac_ci/config/__init__.py",
+    "spec/exit-codes.json",
+    "example-config.yml",
+    "README.md",
+    "LICENSE",
+    "omp/index.ts"
+  ],
+  "package_ignored_members": [
+    ".git",
+    ".env",
+    "settings.yml",
+    ".github/workflows/ci.yml",
+    "tests/__init__.py",
+    "scripts/run_tests.py",
+    "spec/package.json",
+    "mac_ci/notes.txt"
+  ]
+}

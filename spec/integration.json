@@ -1,0 +1,9 @@
+{
+  "pr": 17,
+  "branch": "trunk",
+  "changed": [{"filename": ".mac-ci.yml", "status": "modified"}],
+  "trusted": {"command": ["/bin/sh", "verify.sh"]},
+  "untrusted": {"command": ["/usr/bin/false"]},
+  "expected": {"planned": 2, "passed": 2, "failed": 0},
+  "status": "success"
+}

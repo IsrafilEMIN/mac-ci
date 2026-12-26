@@ -1,0 +1,14 @@
+{
+  "0": ["done", "finished", "nothing to do"],
+  "1": ["failed", "a check or run failed", "read the failures and fix them"],
+  "2": ["refused", "refused by a rule", "read the reason before retrying"],
+  "64": ["usage", "wrong command syntax", "see mac-ci --help"],
+  "69": ["unreachable", "no remote answer", "check the network and address, then retry"],
+  "70": ["crashed", "unexpected internal error", "read the log and fix the program"],
+  "75": ["busy", "another run holds the lock", "try again later"],
+  "77": ["unsafe", "unsafe operation", "correct the account or permissions"],
+  "78": ["settings", "missing or invalid setting", "correct the named setting"],
+  "124": ["timeout", "time limit passed", "read the log before retrying"],
+  "130": ["interrupted", "received interrupt", "restart when ready"],
+  "143": ["stopped", "received termination signal", "restart when ready"]
+}

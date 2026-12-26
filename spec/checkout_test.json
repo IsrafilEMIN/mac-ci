@@ -1,0 +1,224 @@
+{
+  "recipe": {
+    "repo": {"name": "example/widgets", "authors": ["example-maintainer"], "default_branch": "trunk"},
+    "valid": [
+      {
+        "name": "minimal command on trunk",
+        "branch": "trunk",
+        "path": "/repos/example/widgets/contents/.mac-ci.yml?ref=refs%2Fheads%2Ftrunk",
+        "file": {"command": ["python3", "-V"]},
+        "expect": {"command": ["python3", "-V"], "env": {}}
+      },
+      {
+        "name": "env map on slash branch",
+        "branch": "release/1.0",
+        "path": "/repos/example/widgets/contents/.mac-ci.yml?ref=refs%2Fheads%2Frelease%2F1.0",
+        "file": {"command": ["sh", "-c", "exit 0"], "env": {"LANG": "C", "MAC_CI_GREETING": "hello"}},
+        "expect": {"command": ["sh", "-c", "exit 0"], "env": {"LANG": "C", "MAC_CI_GREETING": "hello"}}
+      }
+    ],
+    "invalid_file": [
+      {"name": "not an object", "file": ["python3"], "detail": "JSON object"},
+      {"name": "missing command", "file": {}, "detail": "command"},
+      {"name": "empty command", "file": {"command": []}, "detail": "command"},
+      {"name": "command is string", "file": {"command": "true"}, "detail": "command"},
+      {"name": "number argument", "file": {"command": ["true", 5]}, "detail": "command"},
+      {"name": "nul argument", "file": {"command": ["true", "a\u0000b"]}, "detail": "command"},
+      {"name": "empty executable", "file": {"command": [""]}, "detail": "command"},
+      {"name": "unknown field", "file": {"command": ["true"], "shell": true}, "detail": "unknown field"},
+      {"name": "env is list", "file": {"command": ["true"], "env": []}, "detail": "env"},
+      {"name": "env number value", "file": {"command": ["true"], "env": {"A": 1}}, "detail": "env"},
+      {"name": "env equals in key", "file": {"command": ["true"], "env": {"A=B": "x"}}, "detail": "env"},
+      {"name": "env empty key", "file": {"command": ["true"], "env": {"": "x"}}, "detail": "env"},
+      {"name": "env nul value", "file": {"command": ["true"], "env": {"A": "x\u0000y"}}, "detail": "env"}
+    ],
+    "invalid_text": [
+      {"name": "broken json", "text": "{", "detail": "JSON"},
+      {"name": "duplicate field", "text": "{\"command\": [\"true\"], \"command\": [\"false\"]}", "detail": "duplicate"},
+      {"name": "non finite number", "text": "{\"command\": [\"true\"], \"env\": {\"A\": NaN}}", "detail": "JSON"}
+    ],
+    "invalid_raw_hex": [
+      {"name": "not utf-8", "hex": "fffe", "detail": "UTF-8"}
+    ],
+    "bad_responses": [
+      {"name": "response not object", "response": [], "detail": "file"},
+      {"name": "directory response", "response": {"type": "dir", "encoding": "base64", "content": ""}, "detail": "file"},
+      {"name": "encoding none", "response": {"type": "file", "encoding": "none", "content": ""}, "detail": "base64"},
+      {"name": "missing content", "response": {"type": "file", "encoding": "base64"}, "detail": "base64"},
+      {"name": "bad base64", "response": {"type": "file", "encoding": "base64", "content": "!!!"}, "detail": "base64"},
+      {"name": "oversize content", "response": {"type": "file", "encoding": "base64"}, "fill": 70000, "detail": "larger"}
+    ],
+    "api_errors": [
+      {"name": "missing file", "status": 404, "code": 78, "detail": "no .mac-ci.yml"},
+      {"name": "network down", "status": 0, "code": 69, "detail": "offline"}
+    ],
+    "missing_branch": {"repo": {"name": "example/widgets"}, "code": 78, "detail": "default_branch"},
+    "bad_repo": {"repo": {"name": "not a repository", "default_branch": "trunk"}, "code": 78, "detail": "owner/repository"}
+  },
+  "result": {
+    "fields": ["code", "planned", "passed", "failed", "log"],
+    "cases": [
+      {
+        "name": "stdout counts pass",
+        "command": ["python3", "-c", "import json; print(json.dumps({'planned': 3, 'passed': 3, 'failed': 0}))"],
+        "code": 0, "planned": 3, "passed": 3, "failed": 0
+      },
+      {
+        "name": "zero planned fails",
+        "command": ["python3", "-c", "import json; print(json.dumps({'planned': 0, 'passed': 0, 'failed': 0}))"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      },
+      {
+        "name": "failed count fails",
+        "command": ["python3", "-c", "import json; print(json.dumps({'planned': 3, 'passed': 2, 'failed': 1}))"],
+        "code": 1, "planned": 3, "passed": 2, "failed": 1
+      },
+      {
+        "name": "passed differs from planned fails",
+        "command": ["python3", "-c", "import json; print(json.dumps({'planned': 2, 'passed': 1, 'failed': 0}))"],
+        "code": 1, "planned": 2, "passed": 1, "failed": 0
+      },
+      {
+        "name": "nonzero exit with counts fails",
+        "command": ["python3", "-c", "import json, sys; print(json.dumps({'planned': 2, 'passed': 2, 'failed': 0})); sys.exit(3)"],
+        "code": 1, "planned": 2, "passed": 2, "failed": 0
+      },
+      {
+        "name": "missing counts fails",
+        "command": ["python3", "-c", "print('all done')"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      },
+      {
+        "name": "boolean counts are malformed",
+        "command": ["python3", "-c", "import json; print(json.dumps({'planned': True, 'passed': 1, 'failed': 0}))"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      },
+      {
+        "name": "string counts are malformed",
+        "command": ["python3", "-c", "import json; print(json.dumps({'planned': '2', 'passed': 2, 'failed': 0}))"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      },
+      {
+        "name": "duplicate keys are malformed",
+        "command": ["python3", "-c", "print('{\"planned\": 1, \"planned\": 2, \"passed\": 2, \"failed\": 0}')"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      },
+      {
+        "name": "result file counts",
+        "command": ["python3", "-c", "import json, os; json.dump({'planned': 2, 'passed': 1, 'failed': 1}, open(os.environ['MAC_CI_RESULT'], 'w'))"],
+        "code": 1, "planned": 2, "passed": 1, "failed": 1
+      },
+      {
+        "name": "result file wins over stdout",
+        "command": ["python3", "-c", "import json, os; json.dump({'planned': 4, 'passed': 4, 'failed': 0}, open(os.environ['MAC_CI_RESULT'], 'w')); print(json.dumps({'planned': 9, 'passed': 9, 'failed': 9}))"],
+        "code": 0, "planned": 4, "passed": 4, "failed": 0
+      },
+      {
+        "name": "invalid result file does not fall back",
+        "command": ["python3", "-c", "import json, os; f = open(os.environ['MAC_CI_RESULT'], 'w'); f.write('{'); f.close(); print(json.dumps({'planned': 2, 'passed': 2, 'failed': 0}))"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      },
+      {
+        "name": "last json line among noise",
+        "command": ["python3", "-c", "import json; print('starting'); print(json.dumps({'planned': 1, 'passed': 1, 'failed': 0})); print('done')"],
+        "code": 0, "planned": 1, "passed": 1, "failed": 0
+      },
+      {
+        "name": "last json line wins",
+        "command": ["python3", "-c", "import json; print(json.dumps({'planned': 1, 'passed': 0, 'failed': 1})); print(json.dumps({'planned': 2, 'passed': 2, 'failed': 0}))"],
+        "code": 0, "planned": 2, "passed": 2, "failed": 0
+      },
+      {
+        "name": "incomplete final JSON cannot reuse an earlier success",
+        "command": ["python3", "-c", "print('{\"planned\":1,\"passed\":1,\"failed\":0}'); print('{\"failed\":1}')"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      },
+      {
+        "name": "env passed to command",
+        "command": ["python3", "-c", "import json, os, sys; print(json.dumps({'planned': 1, 'passed': 1, 'failed': 0})) if os.environ.get('MAC_CI_GREETING') == 'hello' else sys.exit(1)"],
+        "env": {"MAC_CI_GREETING": "hello"},
+        "code": 0, "planned": 1, "passed": 1, "failed": 0
+      },
+      {
+        "name": "recipe cannot override result variables",
+        "command": ["python3", "-c", "import json, os; print(json.dumps({'planned': 1, 'passed': 1, 'failed': 0})) if 'test-results' in os.environ.get('MAC_CI_RESULT', '') and os.environ.get('MAC_CI_RUN') != 'fake' else None"],
+        "env": {"MAC_CI_RESULT": "/tmp/not-ours", "MAC_CI_RUN": "fake"},
+        "code": 0, "planned": 1, "passed": 1, "failed": 0
+      },
+      {
+        "name": "missing command is a test failure",
+        "command": ["/nonexistent/mac-ci-test-command"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0,
+        "log_contains": "could not start"
+      },
+      {
+        "name": "timeout returns 124",
+        "command": ["python3", "-c", "import time; time.sleep(30)"],
+        "time_limit": 1,
+        "code": 124, "planned": 0, "passed": 0, "failed": 0,
+        "log_contains": "time limit"
+      },
+      {
+        "name": "timeout kills child group",
+        "command": ["python3", "-c", "import subprocess, sys, time; p = subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)']); open('child.pid', 'w').write(str(p.pid)); time.sleep(30)"],
+        "time_limit": 1,
+        "code": 124, "planned": 0, "passed": 0, "failed": 0,
+        "check_child_dead": true
+      },
+      {
+        "name": "nonzero exit without counts",
+        "command": ["python3", "-c", "import sys; sys.exit(2)"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      },
+      {
+        "name": "empty output fails",
+        "command": ["python3", "-c", "pass"],
+        "code": 1, "planned": 0, "passed": 0, "failed": 0
+      }
+    ]
+  },
+  "bounded_output": {
+    "command": ["python3", "-c", "import json, sys; sys.stdout.write('BEGIN' + 'x' * 300000 + 'END\\n' + json.dumps({'planned': 1, 'passed': 1, 'failed': 0}) + '\\n')"],
+    "code": 0, "planned": 1, "passed": 1, "failed": 0,
+    "bytes": 300000,
+    "max_log_bytes": 264000,
+    "marker": "output truncated",
+    "head_marker": "BEGIN",
+    "tail_marker": "END"
+  },
+  "secrets": {
+    "lines": [
+      "token ghp_AAAAAAAAAAAA",
+      "pat github_pat_BBBBBBBBBBBB",
+      "Authorization: Bearer supersecretvalue"
+    ],
+    "url_parts": ["url https://", "user:pass", "@", "example.com/path"],
+    "forbidden": [
+      "ghp_AAAAAAAAAAAA",
+      "github_pat_BBBBBBBBBBBB",
+      "supersecretvalue",
+      "user:pass"
+    ],
+    "marker": "[redacted]"
+  },
+  "cleanup": {
+    "log_days": 30,
+    "stale_days": 40,
+    "fresh_days": 1,
+    "stale_checkout": "checkout-crashed",
+    "unrelated_dir": "notes",
+    "unrelated_file": "checkout.txt",
+    "outside_name": "outside.txt",
+    "unrelated_link": "link-to-outside",
+    "locked_file": "locked.txt",
+    "locked_dir": "locked-dir",
+    "inside_locked": "inside.txt"
+  },
+  "git": {
+    "repo": {"name": "example/widgets", "authors": ["example-maintainer"], "default_branch": "trunk"},
+    "file": "hello.txt",
+    "content": "hello from checkout\n",
+    "other": "other.txt",
+    "other_content": "second commit\n"
+  }
+}
