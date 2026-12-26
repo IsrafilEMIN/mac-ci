@@ -1,8 +1,10 @@
 import json
 import math
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
+SHA_RE = re.compile(r'[0-9a-f]{40}(?:[0-9a-f]{24})?')
 ROOT = Path(__file__).resolve().parents[1]
 EXITS = json.loads((ROOT / 'spec/exit-codes.json').read_text())
 

@@ -1,10 +1,8 @@
-import re
 from urllib.parse import quote
 
-from ..common import Error
+from ..common import Error, SHA_RE
 from ..config import repository
 
-SHA_RE = re.compile(r'^[0-9a-f]{40}$')
 PER_PAGE = 100
 MAX_PAGES = 100
 MAX_FILES = 3000

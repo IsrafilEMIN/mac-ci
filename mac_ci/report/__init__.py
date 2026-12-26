@@ -1,10 +1,7 @@
-import re
-
-from ..common import Error
+from ..common import Error, SHA_RE
 from ..gate import gate, repo_settings
 
 COMMENT_MARKER = '<!-- mac-local -->'
-SHA_RE = re.compile(r'^[0-9a-f]{40}$')
 PER_PAGE = 100
 MAX_PAGES = 100
 MAX_DESCRIPTION = 140
@@ -135,7 +132,7 @@ def pending(api, repo, sha, status_name):
         raise Error(78, 'status_name must be a printable string of at most 100 characters',
                     'correct status_name in the config')
     if not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
-        raise Error(2, 'a full 40-character commit sha is needed for a pending status',
+        raise Error(2, 'a full commit sha of 40 or 64 hex characters is needed for a pending status',
                     'pass the exact commit being tested')
     _name, _allowed, repo_path = repo_settings(repo)
     api.request(f'/repos/{repo_path}/statuses/{sha}', method='POST', data={
@@ -153,7 +150,7 @@ def report(api, repo, pr, sha, status_name, result):
         raise Error(78, 'status_name must be a printable string of at most 100 characters',
                     'correct status_name in the config')
     if not isinstance(sha, str) or not SHA_RE.fullmatch(sha):
-        raise Error(2, 'a full 40-character commit sha is needed to report',
+        raise Error(2, 'a full commit sha of 40 or 64 hex characters is needed to report',
                     'pass the exact commit that was tested')
     values = _result_fields(result)
     state, description = _outcome(values)

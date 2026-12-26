@@ -65,7 +65,7 @@
   "invalid_arg_cases": [
     {"name": "empty status name is Error 78", "status_name": "", "expect_error": 78, "detail_has": ["status_name"]},
     {"name": "non-printable status name is Error 78", "status_name": "mac\nlocal", "expect_error": 78, "detail_has": ["status_name"]},
-    {"name": "short sha is Error 2", "sha": "abc123", "expect_error": 2, "detail_has": ["40-character"]},
+    {"name": "short sha is Error 2", "sha": "abc123", "expect_error": 2, "detail_has": ["40 or 64 hex characters"]},
     {"name": "zero pr is ValueError", "pr": 0, "expect_value_error": true}
   ],
   "comment_cases": [
@@ -299,7 +299,7 @@
       "name": "pending rejects short sha",
       "sha": "abc",
       "expect_error": 2,
-      "detail_has": ["40-character"],
+      "detail_has": ["40 or 64 hex characters"],
       "expect_calls": 0
     },
     {

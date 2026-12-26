@@ -18,6 +18,11 @@ CASE = json.loads((ROOT / 'spec/integration.json').read_text())
 
 class LocalRun(unittest.TestCase):
     def test_exact_checkout_trusted_recipe_and_publication(self):
+        for algorithm in ('sha1', 'sha256'):
+            with self.subTest(algorithm=algorithm):
+                self.check_run(algorithm)
+
+    def check_run(self, algorithm):
         with tempfile.TemporaryDirectory() as tmp:
             base = Path(tmp).resolve()
             cfg, _ = settings(ROOT / 'example-config.yml')
@@ -33,7 +38,7 @@ class LocalRun(unittest.TestCase):
                 return subprocess.run(['git', *args], input=data, cwd=source, check=True,
                                       capture_output=True, text=True, env=git_env).stdout.strip()
 
-            git('init', '--bare', '-q')
+            git('init', '--bare', '-q', f'--object-format={algorithm}')
             body = json.dumps(CASE['expected'])
             script = f"test -f .mac-ci.yml && printf '%s\\n' '{body}' > \"$MAC_CI_RESULT\"\n"
             entries = []

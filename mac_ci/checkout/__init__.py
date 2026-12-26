@@ -11,9 +11,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from urllib.parse import quote
 
-from ..common import Error, load_json
-
-SHA_RE = re.compile(r'[0-9a-f]{40}')
+from ..common import SHA_RE, Error, load_json
 REPO_RE = re.compile(r'[\w-]+/[\w.-]+', re.ASCII)
 GIT_BASE = 'https://github.com'
 WORK_PREFIX = 'checkout-'
@@ -55,7 +53,7 @@ def _repo_name(repo):
 
 def _commit(sha):
     if not isinstance(sha, str) or not SHA_RE.fullmatch(sha.lower()):
-        raise Error(2, 'checkout needs one exact 40-character commit',
+        raise Error(2, 'checkout needs a full commit ID (40 or 64 hex characters)',
                     'pass the exact commit from gate')
     return sha.lower()
 
@@ -123,7 +121,8 @@ def _fetch(api, name, folder, sha):
         if key in os.environ:
             env[key] = os.environ[key]
     hooks = 'core.hooksPath=' + os.devnull
-    _git(folder, 'init', ['init', '-q', '--template='], env, 30, 1)
+    algorithm = 'sha256' if len(sha) == 64 else 'sha1'
+    _git(folder, 'init', ['init', '-q', '--template=', f'--object-format={algorithm}'], env, 30, 1)
     _git(folder, 'remote', ['remote', 'add', 'origin', url], env, 30, 1)
     fetch_env = env
     if token:
