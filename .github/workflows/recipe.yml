@@ -1,0 +1,54 @@
+name: Mac test recipe
+on:
+  pull_request:
+    paths: ['.mac-ci.yml', '.github/workflows/recipe.yml']
+permissions:
+  contents: read
+jobs:
+  validate:
+    # Only the initial recipe PR lacks the runner's own tests job.
+    name: ${{ github.event.pull_request.number == 2 && 'tests' || 'recipe' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    steps:
+      - name: Validate the trusted Mac command without executing it
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256
+          git fetch --no-tags --depth=1 "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY.git" "$GITHUB_SHA"
+          test "$(git rev-parse FETCH_HEAD)" = "$GITHUB_SHA"
+          python3 -I - <<'PY'
+          import json, os, subprocess
+          def git(*args):
+              return subprocess.check_output(['git', *args])
+          if os.environ['PR_NUMBER'] == '2':
+              files = set(git('ls-tree', '-rz', '--name-only', 'FETCH_HEAD').split(b'\0')) - {b''}
+              if files != {b'LICENSE', b'.mac-ci.yml', b'.github/workflows/recipe.yml'}:
+                  raise SystemExit('Unexpected files in the recipe-only PR')
+          if not git('ls-tree', 'FETCH_HEAD', '--', '.mac-ci.yml').startswith(b'100644 blob '):
+              raise SystemExit('Recipe must be a regular file')
+          if int(git('cat-file', '-s', 'FETCH_HEAD:.mac-ci.yml')) > 65536:
+              raise SystemExit('Recipe exceeds the runner limit of 64 KiB')
+          raw = git('show', 'FETCH_HEAD:.mac-ci.yml').decode('utf-8')
+          def unique(pairs):
+              if len(dict(pairs)) != len(pairs):
+                  raise SystemExit('Duplicate field')
+              return dict(pairs)
+          recipe = json.loads(raw, object_pairs_hook=unique)
+          if not isinstance(recipe, dict) or recipe.keys() - {'command', 'env'}:
+              raise SystemExit('Expected command and optional env')
+          argv = recipe.get('command')
+          if not isinstance(argv, list) or not argv or not all(
+                  isinstance(arg, str) and arg and '\0' not in arg for arg in argv) or not argv[0].strip():
+              raise SystemExit('Expected a nonempty command argument list')
+          env = recipe.get('env', {})
+          if not isinstance(env, dict) or not all(
+                  key and '=' not in key and isinstance(value, str) and '\0' not in key and '\0' not in value
+                  for key, value in env.items()):
+              raise SystemExit('Invalid environment settings')
+          if os.environ['PR_NUMBER'] == '2' and recipe != {'command': ['python3', 'scripts/run_tests.py']}:
+              raise SystemExit('Expected only the approved Python test command')
+          print('Trusted Mac test recipe passed')
+          PY
